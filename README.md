@@ -43,6 +43,8 @@ python3 scripts/plot_results.py
 
 ## 阅读与复现顺序
 
+已有 Python 基础的学习者请读 [项目 Python 进阶语法与源码精读](docs/programming-cli-guide.md)：对照已加中文注释的代码，展开推导式、生成器、海象运算符、解包、闭包、异常链、子进程和测试替身，附可运行例子与带答案练习。命令行操作另查 [基础参考](docs/programming-cli-basics.md)。
+
 学习复习从 [完整学习手册](docs/study-guide.md) 开始：18 章涵盖终端基础、推理与缓存、指标计算、三阶段实验解释、排错、无 GPU 练习和 30 道带答案自测题。快速回顾用 [十分钟速查表](docs/study-cheatsheet.md)。
 
 1. [项目总报告](reports/project-report.md)：验收结论、三个实验如何组成完整项目。

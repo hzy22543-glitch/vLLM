@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+# 将 scripts 放到模块搜索路径前面，测试才能直接导入脚本函数；不是安装依赖。
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts")]
 from audit_prefix_cache import percentile, validate, read_run, inspect_batch, summarize, counter
 from build_workload import common_prefix_len, get_token_ids
@@ -20,6 +21,7 @@ from run_benchmark import command, reset_cache, warmup_prompt, request_json
 FIXTURE = ROOT / "results/prefix-cache/shared_on_run1"
 
 
+# TestCase 提供 assertEqual/assertRaises 等断言；test_ 开头的方法由 unittest 自动发现。
 class AnalysisTests(unittest.TestCase):
     def test_percentile_interpolation(self):
         self.assertAlmostEqual(percentile([1, 2, 3, 4], 95), 3.85)
@@ -51,11 +53,13 @@ class AnalysisTests(unittest.TestCase):
         d["ttfts"][0] = float("nan")
         self.assertTrue(validate(d))
 
+    # 故障注入：先复制归档到临时目录，再让 callback 改副本，检查验收器确实拒绝。
     def mutate_fixture(self, callback):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "run"
             shutil.copytree(FIXTURE, target)
             callback(target)
+            # 此处预期抛出 ValueError 才算测试通过；没有报错反而是失败。
             with self.assertRaises(ValueError):
                 read_run(target, "shared_on", 100)
 
@@ -97,6 +101,7 @@ class AnalysisTests(unittest.TestCase):
                 convert_dataset(source, target)
 
     def test_tokenizer_return_types(self):
+        # 替身只实现当前测试需要的接口，不加载模型；*args/**kwargs 接收未使用的参数。
         class Tokenizer:
             def __init__(self, value): self.value = value
             def apply_chat_template(self, *args, **kwargs): return self.value
@@ -123,7 +128,9 @@ class AnalysisTests(unittest.TestCase):
 
     def test_http_error_includes_server_response(self):
         error = urllib.error.HTTPError("http://localhost/test", 400, "Bad Request", {}, io.BytesIO(b'context length exceeded'))
+        # patch 在被测模块查找该名称的位置替换依赖；退出 with 后恢复，不真正发网络请求。
         with patch("run_benchmark.urllib.request.build_opener") as opener:
+            # return_value 是 build_opener() 的替身返回值；side_effect 指定调用 open 时抛错。
             opener.return_value.open.side_effect = error
             with self.assertRaisesRegex(RuntimeError, "context length exceeded"):
                 request_json("http://localhost", "/test", {})
@@ -136,6 +143,7 @@ class AnalysisTests(unittest.TestCase):
             reset_cache("http://localhost")
 
     def test_cli_uses_dataset_output_length_and_no_hidden_warmup(self):
+        # 用属性容器模拟 argparse 的结果，测试命令构造无需真的解析 CLI 或启动服务。
         args = SimpleNamespace(base_url="http://localhost", model="model", concurrency=1, request_rate="inf", seed=42)
         cmd = command(args, Path("data.jsonl"), 100, Path("out"))
         self.assertEqual(cmd[cmd.index("--custom-output-len") + 1], "-1")

@@ -19,14 +19,17 @@ class LoadAnalysisTests(unittest.TestCase):
         baseline=inspect_load_batch(ROOT/"results/baseline","baseline")
         self.assertAlmostEqual(summarize_load(baseline,"serial")["output_throughput"],110.3375576927912)
 
+    # 把正式数据复制到 TemporaryDirectory，故障注入只修改临时副本。
     def assert_mutation_rejected(self,callback):
         with tempfile.TemporaryDirectory() as tmp:
             target=Path(tmp)/"c032_run1"
             shutil.copytree(ROOT/"results/concurrency/c032_run1",target)
+            # 调用者传入“如何破坏一项条件”的函数，让多个测试复用同一验收路径。
             callback(target)
             with self.assertRaises(ValueError):
                 read_load_run(target,"c032","concurrency")
 
+    # 两层回调分别负责选择文件、修改配置内容；原始 results 文件不会被写入。
     def change_manifest(self,path,callback):
         p=path/"manifest.json";m=json.loads(p.read_text());callback(m);p.write_text(json.dumps(m))
 
@@ -64,6 +67,7 @@ class LoadAnalysisTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"drift"):
                 inspect_load_batch(root,"baseline")
 
+    # 将功耗列替换为 N/A，验证缺失值保留 None，避免伪造 0 W 的观测。
     def test_missing_gpu_value_stays_unknown(self):
         from datetime import datetime
         original=ROOT/"results/concurrency/c032_run1"
