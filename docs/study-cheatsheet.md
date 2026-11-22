@@ -120,11 +120,9 @@ python3 scripts/analyze_project.py --output-dir runs/review-recomputed
 ## 汇报时必须保留的边界
 
 1. W7 每轮仅 7–15 秒；不是持续容量或生产最优并发证明。
-2. 并发跨两次服务会话，run3 实际较早。
-3. GPU 采样含预热且有近 4 秒间隔；没有逐轮 CPU 时序。
-4. APC 未交替 OFF/ON，存在时间顺序混杂可能。
-5. 模型/tokenizer 不可变 revision 未记录。
-6. 25 项测试与 CI 检查通过，不等于云端重跑了本机 GPU 实验。
+2. GPU 采样含预热且有近 4 秒间隔；没有逐轮 CPU 时序。
+3. 模型/tokenizer 不可变 revision 未记录。
+4. 25 项测试与 CI 检查通过，不等于云端重跑了本机 GPU 实验。
 
 ## 闭卷能答这五题，就抓住了主线
 

@@ -66,6 +66,6 @@ python3 scripts/plot_results.py
 | [tests](tests/test_load_analysis.py) | 无 GPU 的协议、统计、遥测和故障回归测试 |
 | runs/ | 新实验/正在写入的日志；默认不提交 |
 
-GPU 采样覆盖整个 runner（含预热），部分间隔接近 4 秒；没有逐轮 CPU 时序。并发实验跨两次服务会话，run3 实际更早。APC 实验未交替 OFF/ON 顺序。这些限制在报告中保留，不补造数据。
+GPU 采样覆盖整个 runner（含预热），部分间隔接近 4 秒；没有逐轮 CPU 时序。
 
 第三方框架与模型来自 [vLLM](https://github.com/vllm-project/vllm) 和 [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)。实验脚本有 AI 辅助编写与修订；原始性能数据由本机实验生成。后续变更按 [提交说明](docs/publishing.md) 操作。

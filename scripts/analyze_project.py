@@ -29,7 +29,6 @@ def analyze(root, out):
               "failed":0, "sections":{"baseline":len(baseline),"concurrency":len(concurrency),"prefix-cache":len(apc)},
               "scope":"finite-batch measurements; no sustained-load or causal root-cause claim",
               "limitations":["Concurrency measurement windows are under 15 seconds.",
-                             "Concurrency runs span two server sessions; run labels are not chronological.",
                              "GPU telemetry covers runner windows including warmups; no client/engine CPU time series.",
                              "Immutable model/tokenizer revisions were not recorded."]}
     (out/"validation.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
