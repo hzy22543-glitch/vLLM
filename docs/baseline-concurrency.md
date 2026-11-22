@@ -122,11 +122,4 @@ python scripts/audit_load.py --section concurrency --results-dir runs/next-concu
 
 先定义可接受的 P95，再比较满足该目标的并发。inf 的队列是客户端批量积压，不等同于线上稳定到达过程。不要直接挑吞吐最大的 C128 当“最佳并发”。
 
-若继续研究历史 C64 或 copy_to_uva：
-- 保存最小修改 diff、环境和恢复方式。
-- 先固定 C32，原版本/修改版本各 3 轮并交替执行。
-- 用短 profiler 片段定位，再关闭 profiler 做正式计时。
-- 收益小于轮间波动时写“尚不能确认”，不挑最快一次。
-- 只有观察到相关指标，才讨论 KV、CPU、热状态等假设；GPU 已分配显存高不等于 KV 耗尽。
-
 本项目的统一 analyze_project.py 用于仓库已归档的 35 轮。新批次先单独验收、形成报告，再决定是否替换或增加正式证据。

@@ -124,8 +124,7 @@ python3 scripts/analyze_project.py --output-dir runs/review-recomputed
 3. GPU 采样含预热且有近 4 秒间隔；没有逐轮 CPU 时序。
 4. APC 未交替 OFF/ON，存在时间顺序混杂可能。
 5. 模型/tokenizer 不可变 revision 未记录。
-6. 旧退化根因未闭环；CPU 火焰图不直接等于 GPU 耗时。
-7. 25 项测试与 CI 检查通过，不等于云端重跑了本机 GPU 实验。
+6. 25 项测试与 CI 检查通过，不等于云端重跑了本机 GPU 实验。
 
 ## 闭卷能答这五题，就抓住了主线
 
@@ -133,6 +132,6 @@ python3 scripts/analyze_project.py --output-dir runs/review-recomputed
 2. 为什么并发增加，吞吐和单请求延迟会一起上升？
 3. 为什么 APC 主要改善 TTFT，而不是同幅度改善 TPOT？
 4. 为什么需要 independent 负对照与实际 token 检查？
-5. 为什么当前结果不能证明最优并发或已修复旧退化？
+5. 选择并发档位时，为什么要同时考虑吞吐和延迟目标？
 
 答案与更多练习见 [手册第 16 章](study-guide.md#chapter-16)。
