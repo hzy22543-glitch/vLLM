@@ -1,0 +1,11 @@
+{
+  "model": "/mnt/d/models/Qwen2.5-1.5B-Instruct",
+  "served_model_name": "w12-qwen",
+  "host": "127.0.0.1",
+  "port": 8012,
+  "dtype": "float16",
+  "max_model_len": 2048,
+  "gpu_memory_utilization": 0.70,
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 512
+}

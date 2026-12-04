@@ -1,0 +1,72 @@
+{
+  "request": {
+    "model": "w12-qwen",
+    "messages": [
+      {
+        "role": "user",
+        "content": "请用三句话解释 KV Cache 的作用。"
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "n": 1,
+    "max_tokens": 32,
+    "stream": false,
+    "request_id": "w12-fixed-full"
+  },
+  "result": {
+    "status": "ok",
+    "response_id": "chatcmpl-w12-fixed-full",
+    "e2e_ms": 390.2131939994433,
+    "ttfc_ms": null,
+    "completion_tokens": 32,
+    "output_tokens_per_e2e_second": 82.0064531186653,
+    "client_request_id": "w12-fixed-full",
+    "mode": "nonstream"
+  },
+  "events": [
+    {
+      "arrival_ms": 390.2131939994433,
+      "event": {
+        "id": "chatcmpl-w12-fixed-full",
+        "object": "chat.completion",
+        "created": 1794939944,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "KV Cache 是一种用于缓存键值对（Key-Value）数据的存储系统，它通过将频繁访问的数据预先加载到内存中，",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.31.0-4d874090",
+        "usage": {
+          "prompt_tokens": 39,
+          "total_tokens": 71,
+          "completion_tokens": 32,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null,
+        "ec_transfer_params": null,
+        "metrics": null
+      }
+    }
+  ]
+}

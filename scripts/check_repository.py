@@ -2,6 +2,8 @@
 import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +45,9 @@ def main():
                 continue
             if not (p.parent/target).exists():
                 errors.append(f"{p.relative_to(ROOT)}: broken link {target}")
+    for week in ("w12", "w13"):
+        script = ROOT / "experiments" / week / "scripts" / "verify.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True)
     if errors:raise SystemExit("\n".join(errors))
     print(f"PASS: {len(index)} evidence files unchanged; complete coverage, datasets, provenance and links valid.")
 

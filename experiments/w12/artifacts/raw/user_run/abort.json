@@ -1,0 +1,98 @@
+{
+  "request": {
+    "model": "w12-qwen",
+    "messages": [
+      {
+        "role": "user",
+        "content": "请用三句话解释 KV Cache 的作用。"
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "n": 1,
+    "max_tokens": 512,
+    "stream": true,
+    "request_id": "w12-abort",
+    "ignore_eos": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "result": {
+    "status": "incomplete",
+    "response_id": "chatcmpl-w12-abort",
+    "finish_reason": null,
+    "e2e_ms": 101.67494599954807,
+    "ttfc_ms": 66.04075099949114,
+    "content_chunks": 2,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "output_tokens_per_e2e_second": null,
+    "client_request_id": "w12-abort",
+    "mode": "stream"
+  },
+  "events": [
+    {
+      "arrival_ms": 65.9837229995901,
+      "event": {
+        "id": "chatcmpl-w12-abort",
+        "object": "chat.completion.chunk",
+        "created": 1794932973,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "prompt_token_ids": null,
+        "prompt_text": null
+      }
+    },
+    {
+      "arrival_ms": 66.04075099949114,
+      "event": {
+        "id": "chatcmpl-w12-abort",
+        "object": "chat.completion.chunk",
+        "created": 1794932973,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "KV"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 101.64956799962965,
+      "event": {
+        "id": "chatcmpl-w12-abort",
+        "object": "chat.completion.chunk",
+        "created": 1794932973,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": " Cache"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    }
+  ]
+}

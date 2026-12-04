@@ -1,0 +1,234 @@
+{
+  "request": {
+    "model": "w12-qwen",
+    "messages": [
+      {
+        "role": "user",
+        "content": "请用三句话解释 KV Cache 的作用。"
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "n": 1,
+    "max_tokens": 8,
+    "stream": true,
+    "request_id": "warmup",
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "result": {
+    "status": "ok",
+    "response_id": "chatcmpl-warmup",
+    "finish_reason": "length",
+    "e2e_ms": 534.7538490000261,
+    "ttfc_ms": 310.80661300029533,
+    "content_chunks": 8,
+    "prompt_tokens": 39,
+    "completion_tokens": 8,
+    "output_tokens_per_e2e_second": 14.960154125042322,
+    "client_request_id": "warmup",
+    "mode": "stream"
+  },
+  "events": [
+    {
+      "arrival_ms": 310.7595770002263,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "prompt_token_ids": null,
+        "prompt_text": null
+      }
+    },
+    {
+      "arrival_ms": 310.80661300029533,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "KV"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 392.8079170000274,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": " Cache"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 417.8629100001672,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": " 是"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 443.3241460001227,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "一种"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 467.63179000026867,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "用于"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 491.45498799998677,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "缓"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 518.210633000308,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "存"
+            },
+            "logprobs": null,
+            "finish_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 534.537981000085,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "键"
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ]
+      }
+    },
+    {
+      "arrival_ms": 534.7041280001577,
+      "event": {
+        "id": "chatcmpl-warmup",
+        "object": "chat.completion.chunk",
+        "created": 1794930633,
+        "model": "w12-qwen",
+        "choices": [],
+        "usage": {
+          "prompt_tokens": 39,
+          "total_tokens": 47,
+          "completion_tokens": 8
+        },
+        "system_fingerprint": "vllm-0.31.0-4d874090"
+      }
+    }
+  ]
+}

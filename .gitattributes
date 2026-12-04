@@ -9,3 +9,6 @@ data/*.jsonl -text
 data/*.json -text
 reports/environment.txt -text -whitespace
 *.png binary
+experiments/w12/artifacts/raw/** -text
+experiments/w13/results/*.json -text
+experiments/w13/data/core/*.jsonl -text

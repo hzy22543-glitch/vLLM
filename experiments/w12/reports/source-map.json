@@ -1,0 +1,152 @@
+{
+  "version": "0.31.0",
+  "commit": "gdb9527a46",
+  "files": [
+    {
+      "file": "entrypoints/openai/chat_completion/api_router.py",
+      "sha256": "77f858fe0079b9dd131c26d22641c79d4ac0f2b22688d033863954a8a669d7d3",
+      "symbols": [
+        {
+          "name": "create_chat_completion",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "file": "entrypoints/openai/chat_completion/serving.py",
+      "sha256": "532dadea845c77a5a79011027b9989987c3e32467614e993f439f29c924de002",
+      "symbols": [
+        {
+          "name": "create_chat_completion",
+          "line": 258
+        },
+        {
+          "name": "chat_completion_stream_generator",
+          "line": 460
+        },
+        {
+          "name": "chat_completion_full_generator",
+          "line": 933
+        }
+      ]
+    },
+    {
+      "file": "v1/engine/async_llm.py",
+      "sha256": "ff933ed78aa3195782cf1c6d18c53897adfa5bf920421bd2bcc330f2adc84d1e",
+      "symbols": [
+        {
+          "name": "add_request",
+          "line": 374
+        },
+        {
+          "name": "generate",
+          "line": 666
+        }
+      ]
+    },
+    {
+      "file": "v1/engine/core_client.py",
+      "sha256": "24eecc78e8fc4849d4eac948c7586ee349ebfd503d07e80f05ec6c859da06fdd",
+      "symbols": [
+        {
+          "name": "add_request_async",
+          "line": 274
+        },
+        {
+          "name": "add_request_async",
+          "line": 1259
+        },
+        {
+          "name": "add_request_async",
+          "line": 1529
+        }
+      ]
+    },
+    {
+      "file": "v1/engine/core.py",
+      "sha256": "f116962c35d9d312b20b0b76c34a8cdaa6d3f1d31f2036db4e123957d2d1555b",
+      "symbols": [
+        {
+          "name": "add_request",
+          "line": 486
+        },
+        {
+          "name": "abort_requests",
+          "line": 532
+        },
+        {
+          "name": "step",
+          "line": 630
+        },
+        {
+          "name": "step_with_batch_queue",
+          "line": 670
+        },
+        {
+          "name": "add_request",
+          "line": 2157
+        }
+      ]
+    },
+    {
+      "file": "v1/core/sched/scheduler.py",
+      "sha256": "f820bee4f42b878b262a30f3728a97d7413477b2a277748e20f2528ac2ec2f2a",
+      "symbols": [
+        {
+          "name": "schedule",
+          "line": 562
+        },
+        {
+          "name": "update_from_output",
+          "line": 1967
+        },
+        {
+          "name": "add_request",
+          "line": 2557
+        },
+        {
+          "name": "finish_requests",
+          "line": 2585
+        },
+        {
+          "name": "_free_request",
+          "line": 2650
+        }
+      ]
+    },
+    {
+      "file": "v1/worker/gpu_worker.py",
+      "sha256": "43bd01925cd84f7d8a1d4a2ec30e289014a485fe4492a5343cbc893e8ed2f518",
+      "symbols": [
+        {
+          "name": "sample_tokens",
+          "line": 1214
+        },
+        {
+          "name": "execute_model",
+          "line": 1221
+        }
+      ]
+    },
+    {
+      "file": "v1/engine/output_processor.py",
+      "sha256": "c72d0149e18d6da71d53e23b6550d09310af6917523fef6e282b0907d36b8d54",
+      "symbols": [
+        {
+          "name": "process_outputs",
+          "line": 646
+        }
+      ]
+    },
+    {
+      "file": "v1/engine/input_processor.py",
+      "sha256": "d79601e4a053a7bacb0d6a23e273348435e4ab70c6a315dcccb2d428ed57d96b",
+      "symbols": [
+        {
+          "name": "process_inputs",
+          "line": 340
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,21 @@
 # vLLM Inference Performance Lab
 
-单卡推理性能实验：从稳定基线出发，测量并发带来的吞吐/延迟取舍，再验证 Automatic Prefix Caching（APC）的适用条件。
+在 RTX 4080 Laptop GPU 上部署 Qwen2.5-1.5B-Instruct，评估并发与前缀缓存，跟踪单次请求，再用长短混合负载分析调度预算与尾延迟。
 
-**35 轮、7808 条正式请求，全部成功。** 项目使用 vLLM 现有服务与官方压测器；自己的工作是构造负载、控制实验条件、保存证据、校验统计与解释结果，没有重新实现推理引擎或缓存算法。
+## 实验导航
 
-## 实验结论
+| 问题 | 主要结果 | 代码与数据 |
+|---|---|---|
+| 并发和缓存如何影响延迟？ | 共享前缀平均 TTFT 从 106.08 降至 19.53 ms，独立输入基本持平 | [基线、并发与缓存 · W6–W8](reports/project-report.md) |
+| 39 个输入 token 如何生成 32 个输出？ | 一轮 prefill 采样首 token，随后 31 轮 decode。取消请求后，下一条请求正常输出 8 个 token | [请求链路与取消 · W12](experiments/w12/README.md) |
+| 同样配置 8 请求/秒，短请求为什么等得更久？ | 预算 1024 下，客户端在途峰值为 14 和 31–34 时，短请求 TTFT P95 分别约为 324 ms 和 1.65–2.40 s，TPOT P95 均约 13 ms | [逐轮数据 · W13](experiments/w13/README.md#尾延迟排查) |
+| 交互式混合负载选哪个预算？ | 512 和 1024 的 Goodput 三轮中位数分别为 7.81 和 5.72 请求/秒，选择 512 作为该负载的测试基线 | [达标条件与预算选择 · W13](experiments/w13/README.md#调度预算选择) |
+
+## 基线、并发与缓存（W6–W8）
+
+**本阶段共 35 轮、7,808 条正式请求，全部成功。** W12 的功能样本和 W13 的 6 轮混合负载单独统计。项目使用 vLLM 现有服务与官方压测器；自己的工作是构造负载、控制实验条件、保存证据、校验统计与解释结果，没有重新实现推理引擎或缓存算法。
+
+### 实验结论
 
 | 实验 | 设计 | 可支持的结论 |
 |---|---|---|
@@ -18,11 +29,11 @@
 
 ![前缀缓存对照](reports/figures/prefix-cache-ttft.png)
 
-**结论范围：W7 是 7–15 秒的有限批次测试，不能当作持续负载容量或最优并发证明。** 三部分都保留首请求和全部慢请求。
+**结论范围：W7 是 7–15 秒的有限批次测试，不能当作持续负载容量或最优并发证明。** 本阶段三部分都保留首请求和全部慢请求。
 
 ## 快速复核：不需要 GPU
 
-在仓库根目录，使用 Python 3.12：
+在仓库根目录使用 Python 3.12。`check_repository.py` 同时检查 W6–W8 证据、W12 调度日志和 W13 逐轮数据。
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -30,7 +41,7 @@ python3 scripts/analyze_project.py
 python3 scripts/check_repository.py
 ```
 
-三条命令依次测试代码、复算三部分实验、核对原始文件指纹与文档链接。只使用 Python 标准库，不下载模型，不启动服务。预期看到测试 OK、35 runs / 7808 requests、evidence files unchanged。
+三条命令依次测试代码、复算 W6–W8 实验、核对原始文件指纹与文档链接。只使用 Python 标准库，不下载模型，不启动服务。预期看到测试 OK、35 runs / 7808 requests、evidence files unchanged。
 
 重画两张图：
 
@@ -41,7 +52,7 @@ python3 scripts/plot_results.py
 
 自动汇总写入 reports/，原始数据不变。使用 --output-dir 可把复算结果写到新目录。GitHub Actions 自动执行测试、全量校验和派生表一致性检查，见 [检查记录](https://github.com/hzy22543-glitch/vLLM/actions/workflows/check.yml)。
 
-## 阅读与复现顺序
+## W6–W8 阅读与复现顺序
 
 已有 Python 基础的学习者请读 [项目 Python 进阶语法与源码精读](docs/programming-cli-guide.md)：对照已加中文注释的代码，展开推导式、生成器、海象运算符、解包、闭包、异常链、子进程和测试替身，附可运行例子与带答案练习。命令行操作另查 [基础参考](docs/programming-cli-basics.md)。
 
@@ -58,6 +69,8 @@ python3 scripts/plot_results.py
 
 | 目录 | 内容 |
 |---|---|
+| [experiments/w12](experiments/w12/README.md) | 请求探针、调度插件、客户端事件与日志 |
+| [experiments/w13](experiments/w13/README.md) | 调度预算对照、固定输入与六轮原始结果 |
 | [scripts](scripts/analyze_project.py) | 生成/转换负载、启动服务、单轮压测、统一校验和绘图 |
 | [data](data/README.md) | 四份固定输入及新负载的生成记录 |
 | [results](results/README.md) | 35 轮原始结果、9 份 GPU 采样、2 份服务日志快照 |
