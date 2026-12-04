@@ -1,84 +1,85 @@
-# vLLM Inference Performance Lab
+# vLLM 单卡推理性能评测与调度分析
 
-在 RTX 4080 Laptop GPU 上部署 Qwen2.5-1.5B-Instruct，评估并发与前缀缓存，跟踪单次请求，再用长短混合负载分析调度预算与尾延迟。
+在一张 RTX 4080 Laptop GPU 上运行 Qwen2.5-1.5B-Instruct，研究三个问题：提高并发后谁等得更久？前缀缓存能省掉多少计算？长短请求混合时，怎样选择每步 token 预算？
 
-## 实验导航
+[性能评测](reports/project-report.md) · [请求链路](experiments/w12/README.md) · [调度分析](experiments/w13/README.md) · [离线复核](#离线复核) · [自动检查](https://github.com/hzy22543-glitch/vLLM/actions/workflows/check.yml)
 
-| 问题 | 主要结果 | 代码与数据 |
+## 同样设为 8 请求/秒，首响应为何相差 2 秒？
+
+固定每步预算为 1,024 tokens。在第二轮，短请求首 token 延迟（TTFT）的 P95 为 **324 ms**。第一轮和第三轮分别升至 **2,397 ms** 和 **1,648 ms**，但三轮的平均输出间隔（TPOT）P95 都在 13 ms 左右。延迟差异主要出现在首次响应之前。
+
+![两档预算各三轮。预算 1024 的第一轮和第三轮在途峰值最高，短请求首响应最慢，全组达标吞吐最低。](experiments/w13/mixed-load.png)
+
+按客户端时间戳重算，较慢两轮的实际启动速率都约为 9.05 请求/秒，在途峰值达到 34 和 31。两档预算的第二轮在途峰值都为 14，短请求 TTFT P95 只差约 3 ms。请求到达节奏影响了这组对照，定位排队和计算各占多少还需要服务端分段计时。
+
+**如何选预算？** 每轮 160 条短输入和 40 条长输入，统一输出 64 tokens。用满足 TTFT ≤ 500 ms 且 TPOT ≤ 50 ms 的成功请求数除以测量时长，得到达标吞吐（Goodput）。预算 512 和 1,024 的三轮中位数分别为 **7.81 和 5.72 请求/秒**。据此选取 512 作为这组负载的后续测试基线。[六轮原始结果与分析](experiments/w13/README.md#尾延迟排查) · [在途峰值计算](experiments/w13/scripts/verify.py)
+
+## 实验与证据
+
+| 实验 | 观察结果 | 复核入口 |
 |---|---|---|
-| 并发和缓存如何影响延迟？ | 共享前缀平均 TTFT 从 106.08 降至 19.53 ms，独立输入基本持平 | [基线、并发与缓存 · W6–W8](reports/project-report.md) |
-| 39 个输入 token 如何生成 32 个输出？ | 一轮 prefill 采样首 token，随后 31 轮 decode。取消请求后，下一条请求正常输出 8 个 token | [请求链路与取消 · W12](experiments/w12/README.md) |
-| 同样配置 8 请求/秒，短请求为什么等得更久？ | 预算 1024 下，客户端在途峰值为 14 和 31–34 时，短请求 TTFT P95 分别约为 324 ms 和 1.65–2.40 s，TPOT P95 均约 13 ms | [逐轮数据 · W13](experiments/w13/README.md#尾延迟排查) |
-| 交互式混合负载选哪个预算？ | 512 和 1024 的 Goodput 三轮中位数分别为 7.81 和 5.72 请求/秒，选择 512 作为该负载的测试基线 | [达标条件与预算选择 · W13](experiments/w13/README.md#调度预算选择) |
+| [单并发基线](reports/baseline.md) | 从每秒 1 条改为连续供给，吞吐从 69.69 升至 110.34 tokens/s。整批节省约 68 秒，其中约 65 秒来自请求之间的空档。 | [6 轮记录](reports/baseline-runs.csv) |
+| [有限批次并发](reports/concurrency.md) | 并发上限从 32 提至 128，吞吐从 2,304 升至 4,326 tokens/s，发送至完成的 P95 从 1.03 增至 2.57 秒。 | [9 轮记录](reports/concurrency-runs.csv) · [图表](reports/figures/load-overview.png) |
+| [自动前缀缓存](reports/prefix-cache.md) | 共享长前缀时，平均 TTFT 从 106.08 降至 19.53 ms，下降 **81.6%**。独立输入只变化约 0.03 ms。 | [20 轮记录](reports/prefix-cache-runs.csv) · [图表](reports/figures/prefix-cache-ttft.png) |
+| [请求追踪与取消](experiments/w12/README.md) | 39 个输入 token 经 1 轮 prefill 和 31 轮 decode 生成 32 个 token。取消样本进入 `FINISHED_ABORTED`，随后新请求正常生成 8 个 token。 | [客户端事件](experiments/w12/artifacts/raw/user_run/one.json) · [调度日志](experiments/w12/artifacts/raw/user_run/server-trace.log) |
+| [混合负载与调度预算](experiments/w13/README.md#调度预算选择) | 在目标 8 请求/秒下对比两档预算，同时观察短请求尾延迟和全组 Goodput。 | [固定输入](experiments/w13/data/core/mixed.jsonl) · [指标计算](experiments/w13/scripts/w13_lab.py) |
 
-## 基线、并发与缓存（W6–W8）
+**统计范围**　基线、并发和缓存（W6–W8）共 [35 轮、7,808 条正式请求](results/README.md)。请求追踪（W12）单独保存 8 份功能样本。混合负载（W13）另有 6 轮、1,200 条请求。并发实验每轮持续约 7–15 秒，P95 合并同档逐请求数据计算。混合负载按轮计算 P95，再比较各轮表现。[测量方法](docs/methodology.md)
 
-**本阶段共 35 轮、7,808 条正式请求，全部成功。** W12 的功能样本和 W13 的 6 轮混合负载单独统计。项目使用 vLLM 现有服务与官方压测器；自己的工作是构造负载、控制实验条件、保存证据、校验统计与解释结果，没有重新实现推理引擎或缓存算法。
+## 从客户端追到调度器
 
-### 实验结论
+从 [API、EngineCore 和 Scheduler 的源码入口](experiments/w12/README.md#源码定位) 跟踪请求，通过 [客户端探针](experiments/w12/labs/probe.py) 和 [TraceScheduler](experiments/w12/labs/trace_scheduler.py) 记录事件，用响应 ID 关联引擎内部 ID。
 
-| 实验 | 设计 | 可支持的结论 |
-|---|---|---|
-| 基线（W6） | 两种到达条件，各 3 × 200 请求，C1 | 低到达率 69.69 tokens/s；连续单并发 110.34 tokens/s；两组轮间最大/最小差分别约 1.00% / 0.20% |
-| 并发（W7） | C32/C64/C128，各 3 × 512 请求 | 吞吐 2304 → 3473 → 4326 tokens/s，同时合并 P95 E2EL 为 1.03 → 1.41 → 2.57 秒 |
-| 前缀缓存（W8） | 共享/独立输入 × OFF/ON，各 5 × 100 请求 | 共享前缀平均 TTFT 106.08 → 19.53 ms，降低 81.59%；独立输入基本无变化 |
-
-表中吞吐按总输出 tokens / 总测量时间计算；下图吞吐柱为轮均值，误差条为轮间样本 SD，两种口径在 CSV 中分别保存。基线与并发输入为 159–161 tokens，APC 为 2039–2041 tokens；输出固定 64。各阶段负载不同，不能把表中吞吐直接作为优化前后倍数。
-
-![基线与并发对照](reports/figures/load-overview.png)
-
-![前缀缓存对照](reports/figures/prefix-cache-ttft.png)
-
-**结论范围：W7 是 7–15 秒的有限批次测试，不能当作持续负载容量或最优并发证明。** 本阶段三部分都保留首请求和全部慢请求。
-
-## 快速复核：不需要 GPU
-
-在仓库根目录使用 Python 3.12。`check_repository.py` 同时检查 W6–W8 证据、W12 调度日志和 W13 逐轮数据。
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 scripts/analyze_project.py
-python3 scripts/check_repository.py
+```text
+chatcmpl-w12-one  →  chatcmpl-w12-one-8a1ffb96
+                     ├─ prefill   39 个输入位置  →  第 1 个输出
+                     ├─ decode    每轮 1 个位置  →  第 2 至 32 个输出
+                     └─ finish    computed=70    →  序列长度 71
 ```
 
-三条命令依次测试代码、复算 W6–W8 实验、核对原始文件指纹与文档链接。只使用 Python 标准库，不下载模型，不启动服务。预期看到测试 OK、35 runs / 7808 requests、evidence files unchanged。
+最后一个输出采样后就达到了长度上限，无需再次送入模型。由此可以解释日志中的两个计数：已计算位置为 39 + 31，序列长度为 39 + 32。[逐行复盘](experiments/w12/README.md#按-id-复盘一次生成) · [取消与恢复](experiments/w12/README.md#取消与后续请求)
 
-重画两张图：
+## 离线复核
+
+在仓库根目录用 Python 3.12 运行以下命令。只用标准库，无需 GPU 或模型权重。
 
 ```bash
+python3 -B -m unittest discover -s tests
+python3 -B scripts/analyze_project.py --output-dir runs/review
+python3 -B scripts/check_repository.py
+```
+
+第二条命令将 W6–W8 的复算表写入 `runs/review/`。第三条核对归档指纹、文档路径、W12 请求生命周期和 W13 六轮结果。输出包含 `35 runs, 7808 requests, 0 failures`、`FINISHED_ABORTED` 和两档 Goodput 中位数。
+
+<details>
+<summary>运行 W12 的 22 项测试，或重新绘制三张图</summary>
+
+在 Linux 或 WSL 的仓库根目录执行。绘图需要 [Matplotlib](requirements-analysis.txt)。
+
+```bash
+PYTHONPATH=experiments/w12/labs:experiments/w12/scripts python3 -B -m unittest discover -s experiments/w12/tests
 python3 -m pip install -r requirements-analysis.txt
 python3 scripts/plot_results.py
+python3 experiments/w13/scripts/plot.py
 ```
 
-自动汇总写入 reports/，原始数据不变。使用 --output-dir 可把复算结果写到新目录。GitHub Actions 自动执行测试、全量校验和派生表一致性检查，见 [检查记录](https://github.com/hzy22543-glitch/vLLM/actions/workflows/check.yml)。
+</details>
 
-## W6–W8 阅读与复现顺序
+## 复现实验
 
-已有 Python 基础的学习者请读 [项目 Python 进阶语法与源码精读](docs/programming-cli-guide.md)：对照已加中文注释的代码，展开推导式、生成器、海象运算符、解包、闭包、异常链、子进程和测试替身，附可运行例子与带答案练习。命令行操作另查 [基础参考](docs/programming-cli-basics.md)。
+实测环境为 WSL Ubuntu、RTX 4080 Laptop GPU（12 GB）、FP16、vLLM 0.31.0、PyTorch 2.13.0+cu132。模型和 tokenizer 的具体 revision 未记录。复跑需要本地模型和兼容的 [GPU 运行环境](requirements-runtime.txt)。
 
-学习复习从 [完整学习手册](docs/study-guide.md) 开始：18 章涵盖终端基础、推理与缓存、指标计算、三阶段实验解释、排错、无 GPU 练习和 30 道带答案自测题。快速回顾用 [十分钟速查表](docs/study-cheatsheet.md)。
+| 目标 | 运行说明 | 入口 |
+|---|---|---|
+| 用官方压测器复跑性能对照 | [基线与并发](docs/baseline-concurrency.md) · [前缀缓存](docs/reproduction.md) | [压测脚本](scripts/run_benchmark.py) |
+| 查看逐步调度和流式取消 | [W12 双终端操作](experiments/w12/README.md#复核与复跑) | [功能回归](experiments/w12/scripts/run_regression.py) |
+| 比较 512 与 1,024 两档预算 | [W13 双终端操作](experiments/w13/README.md#复核与复跑) | [服务启动](experiments/w13/scripts/serve_budget.sh) · [混合压测](experiments/w13/scripts/bench_case.sh) |
 
-1. [项目总报告](reports/project-report.md)：验收结论、三个实验如何组成完整项目。
-2. [基线报告](reports/baseline.md) → [并发报告](reports/concurrency.md) → [APC 报告](reports/prefix-cache.md)：数据、解释与局限。
-3. [基线/并发操作步骤](docs/baseline-concurrency.md) 与 [APC 操作步骤](docs/reproduction.md)：两个终端如何分工、每条命令的参数和成功标志。
-4. [指标与方法](docs/methodology.md)：TTFT、TPOT、E2EL、客户端排队与统计口径。
+基于 [vLLM](https://github.com/vllm-project/vllm) 的服务与官方压测器，项目工作包括构造负载、记录调度事件、复算指标和分析结果。实验数据来自本机运行，脚本编写与修订有 AI 辅助。
 
-模型为 Qwen2.5-1.5B-Instruct；硬件 RTX 4080 Laptop GPU / 12 GB，WSL Ubuntu，FP16。记录版本为 Python 3.12.3、vLLM 0.31.0、PyTorch 2.13.0+cu132、Transformers 5.17.0。权重不包含在仓库中；[运行依赖](requirements-runtime.txt) 是直接版本清单，不是完整环境锁文件。模型与 tokenizer 的不可变 revision 未记录。
+<details>
+<summary>W6–W8 学习资料与仓库维护</summary>
 
-## 目录
+[学习手册](docs/study-guide.md) · [十分钟速查](docs/study-cheatsheet.md) · [Python 源码精读](docs/programming-cli-guide.md) · [命令行基础](docs/programming-cli-basics.md) · [提交说明](docs/publishing.md)
 
-| 目录 | 内容 |
-|---|---|
-| [experiments/w12](experiments/w12/README.md) | 请求探针、调度插件、客户端事件与日志 |
-| [experiments/w13](experiments/w13/README.md) | 调度预算对照、固定输入与六轮原始结果 |
-| [scripts](scripts/analyze_project.py) | 生成/转换负载、启动服务、单轮压测、统一校验和绘图 |
-| [data](data/README.md) | 四份固定输入及新负载的生成记录 |
-| [results](results/README.md) | 35 轮原始结果、9 份 GPU 采样、2 份服务日志快照 |
-| [reports](reports/project-report.md) | 人工解释、可自动复算的 CSV/Markdown、图片 |
-| [docs](docs/methodology.md) | 复现步骤、证据指纹、路径迁移记录、提交方法 |
-| [tests](tests/test_load_analysis.py) | 无 GPU 的协议、统计、遥测和故障回归测试 |
-| runs/ | 新实验/正在写入的日志；默认不提交 |
-
-GPU 采样覆盖整个 runner（含预热），部分间隔接近 4 秒；没有逐轮 CPU 时序。
-
-第三方框架与模型来自 [vLLM](https://github.com/vllm-project/vllm) 和 [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)。实验脚本有 AI 辅助编写与修订；原始性能数据由本机实验生成。后续变更按 [提交说明](docs/publishing.md) 操作。
+</details>

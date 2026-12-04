@@ -135,6 +135,9 @@ def audit(raw=RAW, cases=CASES):
 def verify_manifest():
     path = ROOT / "artifacts/evidence_manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    files = [RAW / f"{case}.json" for case in CASES] + [RAW / "server-trace.log"]
+    if set(manifest["sha256"]) != {p.relative_to(ROOT).as_posix() for p in files}:
+        raise ValueError("Expected every client response and the scheduler log in the manifest")
     for relative, expected in manifest["sha256"].items():
         file = (ROOT / relative).resolve()
         require(file.is_relative_to(ROOT), "manifest path outside root")

@@ -22,7 +22,7 @@ def interval_peak(starts, latencies):
     return peak
 
 
-def measure(budget, repeat):
+def read_run(budget, repeat):
     path = ROOT / f"results/b{budget}_mixed_r{repeat}.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     if (data["model_id"] != f"w13-b{budget}-graph" or data["request_rate"] != 8
@@ -34,6 +34,11 @@ def measure(budget, repeat):
     starts = data["start_times"]
     rate = (len(starts) - 1) / (max(starts) - min(starts))
     peak = interval_peak(starts, data["latencies"])
+    return path, rate, peak, summary
+
+
+def measure(budget, repeat):
+    path, rate, peak, summary = read_run(budget, repeat)
     short = summary["groups"]["short"]
     ttft = short["ttft"]["p95_ms"]
     tpot = short["tpot"]["p95_ms"]
@@ -46,6 +51,10 @@ def measure(budget, repeat):
 
 def main():
     manifest = json.loads((ROOT / "evidence_manifest.json").read_text(encoding="utf-8"))
+    expected = {"data/core/mixed.jsonl"}
+    expected.update(f"results/b{b}_mixed_r{r}.json" for b in (512, 1024) for r in range(1, 4))
+    if set(manifest["sha256"]) != expected:
+        raise ValueError("Expected one mixed workload and six runs in the evidence manifest")
     for name, digest in manifest["sha256"].items():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Evidence changed: {name}")

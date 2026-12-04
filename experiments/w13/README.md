@@ -6,7 +6,9 @@
 
 ## 尾延迟排查
 
-点击轮次查看原始 `vllm bench serve --save-detailed` 结果。短请求的两列 P95 单位为 ms。达标数和 Goodput 覆盖长短两组，速率和 Goodput 单位均为请求/秒。
+![两档预算各三轮的实际速率、在途峰值、短请求 TTFT P95 与全组 Goodput](mixed-load.png)
+
+图中 Req/s 为实际启动速率，Peak 为客户端在途峰值。[绘图脚本](scripts/plot.py) 与复算表共用同一组统计函数。点击轮次查看原始 `vllm bench serve --save-detailed` 结果。短请求的两列 P95 单位为 ms。达标数和 Goodput 覆盖长短两组，速率和 Goodput 单位均为请求/秒。
 
 | 预算 | 轮次 | 实际启动速率 | 在途峰值 | 短 TTFT P95 | 短 TPOT P95 | 达标数 | Goodput |
 |---:|---|---:|---:|---:|---:|---:|---:|
